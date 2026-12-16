@@ -87,8 +87,8 @@ export const dictionaries: Record<SupportedLanguage, TranslationDictionary> = {
     availability: {
       available: "Available Now",
       on_ride: "On a Ride",
-      offline: "Currently Offline",
-      stale: "Contact Driver to Confirm",
+      offline: "Unavailable",
+      stale: "Call to Confirm Availability",
       lastUpdated: "Updated",
     },
     hero: {
@@ -158,8 +158,8 @@ export const dictionaries: Record<SupportedLanguage, TranslationDictionary> = {
     availability: {
       available: "ಲಭ್ಯವಿದೆ",
       on_ride: "ಪ್ರಯಾಣದಲ್ಲಿದ್ದಾರೆ",
-      offline: "ಸದ್ಯಕ್ಕೆ ಆಫ್‌ಲೈನ್",
-      stale: "ದೃಢೀಕರಿಸಲು ಚಾಲಕರನ್ನು ಸಂಪರ್ಕಿಸಿ",
+      offline: "ಲಭ್ಯವಿಲ್ಲ",
+      stale: "ಲಭ್ಯತೆ ಖಚಿತಪಡಿಸಲು ಕರೆ ಮಾಡಿ",
       lastUpdated: "ನವೀಕರಿಸಿದ ಸಮಯ",
     },
     hero: {

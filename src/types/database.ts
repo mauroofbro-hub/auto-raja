@@ -22,6 +22,8 @@ export interface BusinessSettings {
   fare_disclaimer: string;
   fare_disclaimer_kn: string;
   privacy_policy: string | null;
+  auto_stand_maps_url?: string | null;
+  public_website_url?: string | null;
   updated_at: string;
 }
 
@@ -36,7 +38,38 @@ export interface DriverProfile {
   vehicle_number: string | null;
   vehicle_photo_url: string | null;
   languages: string[];
+  experience_text?: string | null;
+  experience_text_kn?: string | null;
+  show_experience?: boolean;
+  show_languages?: boolean;
+  show_working_hours?: boolean;
   updated_at: string;
+}
+
+export interface VehiclePhoto {
+  id: string;
+  image_url: string;
+  photo_type: "front_exterior" | "side_exterior" | "passenger_seating" | "interior" | "other";
+  caption: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface WhyChooseItem {
+  id: string;
+  title: string;
+  title_kn?: string;
+  description: string;
+  description_kn?: string;
+  icon_name: string;
+  is_visible?: boolean;
+}
+
+export interface VehicleSpecs {
+  vehicle_type?: string;
+  passenger_capacity?: string;
+  fuel_type?: string;
+  facilities?: string;
 }
 
 export interface ServiceArea {
@@ -74,6 +107,8 @@ export interface Destination {
   is_archived: boolean;
   description: string | null;
   description_kn: string | null;
+  landmark?: string | null;
+  landmark_kn?: string | null;
   image_url: string | null;
   google_maps_url: string | null;
   category?: DestinationCategory | null;
@@ -84,10 +119,12 @@ export interface FareSettings {
   minimum_fare: number;
   minimum_fare_distance_km: number;
   per_km_rate: number;
+  waiting_free_minutes?: number | null;
   waiting_charge_per_min: number | null;
   night_charge_multiplier: number | null;
   night_start_hour: number | null;
   night_end_hour: number | null;
+  additional_stop_charge?: number | null;
   rounding_rule: RoundingRule;
   updated_at: string;
 }
@@ -123,6 +160,10 @@ export interface WebsiteContent {
   about_heading_kn: string;
   about_body: string | null;
   about_body_kn: string | null;
+  about_hero_image_url?: string | null;
+  about_story_image_url?: string | null;
+  about_why_choose?: WhyChooseItem[] | null;
+  about_vehicle_specs?: VehicleSpecs | null;
   footer_note: string | null;
   footer_note_kn: string | null;
 }

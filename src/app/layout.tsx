@@ -49,6 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${inter.variable} ${notoKannada.variable} h-full`}
     >
       <body className="min-h-full flex flex-col bg-[#FFFFFF] text-[#171717]">

@@ -69,6 +69,12 @@ export interface WhatsAppFareMessageParams {
   destination: string;
   distanceKm?: number | null;
   estimatedFare?: number | null;
+  tripType?: "one_way" | "round_trip";
+  rideDate?: string | null;
+  pickupTime?: string | null;
+  waitingLabel?: string | null;
+  returnOptionLabel?: string | null;
+  landmark?: string | null;
   preferredDateTime?: string | null;
   lang?: "en" | "kn";
 }
@@ -79,24 +85,71 @@ export function buildWhatsAppUrl({
   destination,
   distanceKm,
   estimatedFare,
+  tripType,
+  rideDate,
+  pickupTime,
+  waitingLabel,
+  returnOptionLabel,
+  landmark,
   preferredDateTime,
 }: WhatsAppFareMessageParams): string {
   const digits = whatsappNumber.replace(/\D/g, "");
-  const parts: string[] = [
-    `Hello, I need an auto from ${pickup} to ${destination}.`,
+  const lines: string[] = [
+    "Hello, I would like to request an autorickshaw.",
+    "",
+    `Pickup: ${pickup}`,
+    `Destination: ${destination}`,
   ];
 
+  if (landmark) {
+    lines.push(`Landmark: ${landmark}`);
+  }
+  if (tripType) {
+    lines.push(`Trip Type: ${tripType === "round_trip" ? "Round Trip" : "One Way"}`);
+  }
+  if (returnOptionLabel) {
+    lines.push(`Return Option: ${returnOptionLabel}`);
+  }
+  if (rideDate) {
+    lines.push(`Date: ${rideDate}`);
+  }
+  if (pickupTime) {
+    lines.push(`Pickup Time: ${pickupTime}`);
+  } else if (preferredDateTime) {
+    lines.push(`Preferred Time: ${preferredDateTime}`);
+  }
+  if (waitingLabel) {
+    lines.push(`Waiting: ${waitingLabel}`);
+  }
   if (distanceKm !== undefined && distanceKm !== null) {
-    parts.push(`Estimated distance: ${distanceKm} km.`);
+    lines.push(`Est. Distance: ${distanceKm} km`);
   }
   if (estimatedFare !== undefined && estimatedFare !== null) {
-    parts.push(`Estimated fare shown: ₹${estimatedFare}.`);
+    lines.push(`Estimated Fare: ₹${estimatedFare}`);
   }
-  if (preferredDateTime) {
-    parts.push(`Preferred time: ${preferredDateTime}.`);
-  }
-  parts.push("Please confirm the fare and your availability.");
+  lines.push("");
+  lines.push("Please confirm availability and final fare.");
 
-  const message = encodeURIComponent(parts.join(" "));
+  const message = encodeURIComponent(lines.join("\n"));
   return `https://wa.me/${digits}?text=${message}`;
+}
+
+export function buildVCardContent(params: {
+  driverName: string;
+  businessName: string;
+  phone: string;
+  websiteUrl?: string | null;
+}): string {
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${params.driverName} (${params.businessName})`,
+    `ORG:${params.businessName}`,
+    `TEL;TYPE=CELL:${params.phone}`,
+  ];
+  if (params.websiteUrl && !params.websiteUrl.includes("localhost")) {
+    lines.push(`URL:${params.websiteUrl}`);
+  }
+  lines.push("END:VCARD");
+  return lines.join("\r\n");
 }

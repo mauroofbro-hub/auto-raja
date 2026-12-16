@@ -9,6 +9,7 @@ import type {
   FareSettings,
   ServiceArea,
   ServiceItem,
+  VehiclePhoto,
   WebsiteContent,
 } from "@/types/database";
 import { calculateEstimatedFare, type FareSettingsConfig } from "@/lib/fare-engine";
@@ -30,6 +31,7 @@ export interface PublicSiteData {
   services: ServiceItem[];
   serviceAreas: ServiceArea[];
   reviews: CustomerReview[];
+  vehiclePhotos: VehiclePhoto[];
 }
 
 const DEFAULT_BUSINESS: BusinessSettings = {
@@ -94,10 +96,12 @@ const DEFAULT_FARE_SETTINGS: FareSettings = {
   minimum_fare: 40,
   minimum_fare_distance_km: 1.5,
   per_km_rate: 20,
-  waiting_charge_per_min: 0,
+  waiting_free_minutes: 15,
+  waiting_charge_per_min: 2,
   night_charge_multiplier: 1,
   night_start_hour: 22,
   night_end_hour: 5,
+  additional_stop_charge: 0,
   rounding_rule: "nearest_5",
   updated_at: new Date().toISOString(),
 };
@@ -236,19 +240,66 @@ const FALLBACK_DESTINATIONS: Destination[] = [
     image_url: null,
     google_maps_url: null,
   },
+  {
+    id: "dest-railway-station",
+    slug: "mangalore-railway-station",
+    name: "Mangalore Railway Station",
+    name_kn: "ಮಂಗಳೂರು ರೈಲು ನಿಲ್ದಾಣ",
+    alternate_names: ["Mangalore Central", "Hampankatta Railway Station"],
+    starting_location: "Mudipu",
+    starting_location_kn: "ಮುಡಿಪು",
+    category_id: "cat-5",
+    road_distance_km: 18,
+    pricing_method: "distance",
+    fixed_fare: null,
+    is_featured: true,
+    is_active: true,
+    is_archived: false,
+    description: "Mangalore Central railway station.",
+    description_kn: "ಮಂಗಳೂರು ಸೆಂಟ್ರಲ್ ರೈಲು ನಿಲ್ದಾಣ.",
+    landmark: "Hampankatta",
+    landmark_kn: "ಹಂಪನಕಟ್ಟೆ",
+    image_url: null,
+    google_maps_url: null,
+  },
+  {
+    id: "dest-airport",
+    slug: "mangalore-airport",
+    name: "Mangalore Airport",
+    name_kn: "ಮಂಗಳೂರು ವಿಮಾನ ನಿಲ್ದಾಣ",
+    alternate_names: ["Bajpe Airport", "IXE"],
+    starting_location: "Mudipu",
+    starting_location_kn: "ಮುಡಿಪು",
+    category_id: "cat-6",
+    road_distance_km: 28,
+    pricing_method: "distance",
+    fixed_fare: null,
+    is_featured: false,
+    is_active: true,
+    is_archived: false,
+    description: "Mangaluru International Airport, Bajpe.",
+    description_kn: "ಮಂಗಳೂರು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಿಮಾನ ನಿಲ್ದಾಣ, ಬಜಪೆ.",
+    landmark: "Bajpe",
+    landmark_kn: "ಬಜಪೆ",
+    image_url: null,
+    google_maps_url: null,
+  },
 ];
 
 function enrichDestinationFares(
   destinations: Destination[],
-  fareSettings: FareSettings
+  fareSettings: FareSettings,
+  categories?: DestinationCategory[]
 ): DestinationWithFare[] {
   const config: FareSettingsConfig = {
     minimumFare: Number(fareSettings.minimum_fare),
     minimumFareDistanceKm: Number(fareSettings.minimum_fare_distance_km),
     perKmRate: Number(fareSettings.per_km_rate),
     roundingRule: fareSettings.rounding_rule,
+    waitingFreeMinutes: fareSettings.waiting_free_minutes ?? 15,
     waitingChargePerMin: fareSettings.waiting_charge_per_min ?? 0,
     nightChargeMultiplier: fareSettings.night_charge_multiplier ?? 1,
+    additionalStopCharge: fareSettings.additional_stop_charge ?? 0,
   };
 
   return destinations.map((dest) => {
@@ -258,8 +309,13 @@ function enrichDestinationFares(
       fixedFare: dest.fixed_fare !== null ? Number(dest.fixed_fare) : null,
       settings: config,
     });
+    const matchedCategory =
+      dest.category ??
+      categories?.find((c) => c.id === dest.category_id) ??
+      null;
     return {
       ...dest,
+      category: matchedCategory,
       computed_fare: result.estimatedFare,
     };
   });
@@ -269,7 +325,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
   const configured = isSupabaseConfigured();
 
   if (!configured) {
-    const withFares = enrichDestinationFares(FALLBACK_DESTINATIONS, DEFAULT_FARE_SETTINGS);
+    const withFares = enrichDestinationFares(FALLBACK_DESTINATIONS, DEFAULT_FARE_SETTINGS, FALLBACK_CATEGORIES);
     return {
       isConfigured: false,
       business: DEFAULT_BUSINESS,
@@ -285,12 +341,13 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       services: FALLBACK_SERVICES,
       serviceAreas: FALLBACK_AREAS,
       reviews: [], // Never show fake reviews
+      vehiclePhotos: [],
     };
   }
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
-    const withFares = enrichDestinationFares(FALLBACK_DESTINATIONS, DEFAULT_FARE_SETTINGS);
+    const withFares = enrichDestinationFares(FALLBACK_DESTINATIONS, DEFAULT_FARE_SETTINGS, FALLBACK_CATEGORIES);
     return {
       isConfigured: false,
       business: DEFAULT_BUSINESS,
@@ -306,6 +363,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       services: FALLBACK_SERVICES,
       serviceAreas: FALLBACK_AREAS,
       reviews: [],
+      vehiclePhotos: [],
     };
   }
 
@@ -320,6 +378,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
     servicesRes,
     areasRes,
     reviewsRes,
+    vehiclePhotosRes,
   ] = await Promise.all([
     supabase.from("business_settings").select("*").limit(1).maybeSingle(),
     supabase.from("driver_profiles").select("*").limit(1).maybeSingle(),
@@ -331,6 +390,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
     supabase.from("services").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("service_areas").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
     supabase.from("customer_reviews").select("*").eq("is_approved", true).eq("is_visible", true).order("created_at", { ascending: false }),
+    supabase.from("vehicle_photos").select("*").eq("is_active", true).order("sort_order", { ascending: true }),
   ]);
 
   const fareSettings: FareSettings = fareRes.data ?? DEFAULT_FARE_SETTINGS;
@@ -357,5 +417,6 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
     services: servicesRes.data ?? [],
     serviceAreas: areasRes.data ?? [],
     reviews: reviewsRes.data ?? [],
+    vehiclePhotos: vehiclePhotosRes.data ?? [],
   };
 }

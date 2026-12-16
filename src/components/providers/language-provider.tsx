@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useState } from "react";
 import {
   dictionaries,
   type SupportedLanguage,
@@ -19,19 +19,19 @@ const LanguageContext = createContext<LanguageContextValue>({
   t: dictionaries.en,
 });
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLangState] = useState<SupportedLanguage>("en");
+function getInitialLang(): SupportedLanguage {
+  if (typeof window === "undefined") return "en";
+  try {
+    const saved = window.localStorage.getItem("namma_auto_lang");
+    if (saved === "en" || saved === "kn") return saved;
+  } catch {
+    // Ignore storage errors
+  }
+  return "en";
+}
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("namma_auto_lang");
-      if (saved === "en" || saved === "kn") {
-        setLangState(saved);
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }, []);
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [lang, setLangState] = useState<SupportedLanguage>(getInitialLang);
 
   const setLang = (next: SupportedLanguage) => {
     setLangState(next);

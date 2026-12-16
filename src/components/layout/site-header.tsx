@@ -37,9 +37,9 @@ export function SiteHeader({ business }: SiteHeaderProps) {
         {/* Brand Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-[#171717] rounded-lg"
+          className="flex items-center gap-2 sm:gap-2.5 focus-visible:outline-2 focus-visible:outline-[#171717] rounded-lg min-w-0 shrink"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FFC928] text-[#171717] border border-[#E6B21A] shrink-0">
+          <div className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg bg-[#FFC928] text-[#171717] border border-[#E6B21A] shrink-0">
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -57,11 +57,11 @@ export function SiteHeader({ business }: SiteHeaderProps) {
               <path d="M12 7v5" />
             </svg>
           </div>
-          <div className="flex flex-col">
-            <span className="text-base font-bold tracking-tight text-[#171717] leading-tight">
+          <div className="flex flex-col min-w-0">
+            <span className="truncate text-sm sm:text-base font-bold tracking-tight text-[#171717] leading-tight">
               {brandName}
             </span>
-            <span className="text-[11px] font-medium text-[#667085] leading-tight">
+            <span className="hidden sm:block text-[11px] font-medium text-[#667085] leading-tight whitespace-nowrap">
               Mudipu, Mangalore
             </span>
           </div>
@@ -82,10 +82,10 @@ export function SiteHeader({ business }: SiteHeaderProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+                  "px-3.5 py-2 text-sm font-medium transition-colors border-b-2",
                   isActive
-                    ? "bg-[#FFC928] text-[#171717] font-semibold"
-                    : "text-[#171717] hover:bg-[#F6F7F8]"
+                    ? "border-[#FFC928] text-[#171717] font-semibold"
+                    : "border-transparent text-[#667085] hover:text-[#171717]"
                 )}
               >
                 {item.label}
@@ -95,26 +95,26 @@ export function SiteHeader({ business }: SiteHeaderProps) {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Language Toggle */}
           <button
             type="button"
             onClick={() => setLang(lang === "en" ? "kn" : "en")}
             aria-label="Switch language between English and Kannada"
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm font-medium text-[#171717] hover:bg-[#F6F7F8] cursor-pointer"
+            className="inline-flex h-9 sm:h-10 items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 sm:px-3 text-xs sm:text-sm font-medium text-[#171717] hover:bg-[#F6F7F8] cursor-pointer whitespace-nowrap"
           >
-            <Globe className="h-4 w-4 text-[#667085]" />
+            <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#667085] shrink-0" />
             <span>{lang === "en" ? "ಕನ್ನಡ" : "EN"}</span>
           </button>
 
           {/* Primary Call Auto CTA */}
           <a
             href={buildTelHref(business.primary_phone)}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#FFC928] px-3.5 sm:px-4 text-sm font-semibold text-[#171717] border border-[#E6B21A] hover:bg-[#F0B814] transition-colors"
+            aria-label={`Call Auto ${business.primary_phone}`}
+            className="inline-flex h-9 sm:h-10 items-center gap-1.5 rounded-lg bg-[#FFC928] px-3 sm:px-4 text-xs sm:text-sm font-semibold text-[#171717] border border-[#E6B21A] hover:bg-[#F0B814] transition-colors whitespace-nowrap shrink-0"
           >
-            <Phone className="h-4 w-4" />
-            <span className="hidden sm:inline">{business.primary_phone}</span>
-            <span className="sm:hidden">{t.nav.callAuto}</span>
+            <Phone className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span>{t.nav.callAuto}</span>
           </a>
 
           {/* Mobile Menu Toggle */}
@@ -123,7 +123,7 @@ export function SiteHeader({ business }: SiteHeaderProps) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label="Toggle navigation menu"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#171717] lg:hidden cursor-pointer"
+            className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#171717] lg:hidden cursor-pointer shrink-0"
           >
             {mobileMenuOpen ? (
               <X className="h-5 w-5" />

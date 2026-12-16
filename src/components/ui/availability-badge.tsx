@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useLanguage } from "@/components/providers/language-provider";
 import { formatTimeIST, isAvailabilityStale } from "@/lib/utils";
 import type { AvailabilityStatusRecord } from "@/types/database";
@@ -9,18 +9,24 @@ import { cn } from "@/lib/utils";
 interface AvailabilityBadgeProps {
   availability: AvailabilityStatusRecord;
   compact?: boolean;
+  darkSurface?: boolean;
 }
+
+const emptySubscribe = () => () => {};
 
 export function AvailabilityBadge({
   availability,
   compact = false,
+  darkSurface = false,
 }: AvailabilityBadgeProps) {
   const { t } = useLanguage();
-  const [stale, setStale] = useState(false);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
-  useEffect(() => {
-    setStale(isAvailabilityStale(availability.updated_at, 12));
-  }, [availability.updated_at]);
+  const stale = isClient ? isAvailabilityStale(availability.updated_at, 12) : false;
 
   let label = t.availability.available;
   let dotClass = "bg-[#15803D]";
@@ -41,17 +47,24 @@ export function AvailabilityBadge({
   }
 
   return (
-    <div
-      className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold",
-        boxClass
-      )}
-    >
-      <span className={cn("h-2 w-2 rounded-full shrink-0", dotClass)} />
-      <span>{label}</span>
-      {!compact && !stale && availability.updated_at && (
-        <span className="hidden sm:inline font-normal opacity-80">
-          · {t.availability.lastUpdated} {formatTimeIST(availability.updated_at)}
+    <div className="inline-flex flex-wrap items-center gap-3">
+      <div
+        className={cn(
+          "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold",
+          boxClass
+        )}
+      >
+        <span className={cn("h-2.5 w-2.5 rounded-full shrink-0", dotClass)} />
+        <span>{label}</span>
+      </div>
+      {!compact && !stale && isClient && availability.updated_at && (
+        <span
+          className={cn(
+            "text-xs sm:text-sm font-medium",
+            darkSurface ? "text-[#E5E7EB]" : "text-[#667085]"
+          )}
+        >
+          {t.availability.lastUpdated} {formatTimeIST(availability.updated_at)}
         </span>
       )}
     </div>
