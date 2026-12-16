@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { connection } from "next/server";
 import { createServerSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/server";
 
 export async function getAdminSession() {
@@ -34,6 +35,7 @@ export async function getAdminSession() {
 }
 
 export async function requireAdminOrRedirect() {
+  await connection();
   const session = await getAdminSession();
   if (!session.configured || !session.user || !session.profile) {
     redirect("/admin/login");

@@ -1,14 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2, Lock } from "lucide-react";
 import { createClientSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,17 +36,34 @@ export default function AdminLoginPage() {
 
     setLoading(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
+      const { data: authData, error: authError } =
+        await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
 
       if (authError) {
         throw new Error(authError.message);
       }
 
-      router.push("/admin");
-      router.refresh();
+      if (authData.user) {
+        const { data: profile, error: profError } = await supabase
+          .from("admin_profiles")
+          .select("id")
+          .eq("id", authData.user.id)
+          .maybeSingle();
+
+        if (profError) {
+          throw new Error(`Profile check error: ${profError.message}`);
+        }
+        if (!profile) {
+          throw new Error(
+            `Signed in, but this user (${authData.user.id}) is not registered in admin_profiles.`
+          );
+        }
+      }
+
+      window.location.assign("/admin");
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Invalid email or password."
